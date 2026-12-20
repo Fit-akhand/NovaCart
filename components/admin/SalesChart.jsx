@@ -20,7 +20,7 @@ const SalesChart = ({ data = [] }) => {
               className={`block w-full rounded-t-md transition-colors ${d.revenue ? 'bg-[var(--nova-primary)] group-hover:bg-[var(--nova-primary-hover)]' : 'bg-[var(--nova-border)]'}`}
               style={{ height: `${Math.max((d.revenue / max) * 100, 3)}%` }}
             />
-            <span aria-hidden="true" className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-[var(--nova-navy)] px-2 py-1 text-xs font-semibold text-white group-hover:block group-focus:block">
+            <span aria-hidden="true" className="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg border border-[var(--nova-border)] bg-[var(--nova-navy)] px-2 py-1 text-xs font-semibold text-white shadow-[var(--shadow-sm)] group-hover:block group-focus:block">
               {formatPrice(d.revenue)}
             </span>
           </li>

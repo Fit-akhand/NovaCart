@@ -1063,7 +1063,7 @@ const ProductsManager = () => {
                       disabled={
                         state.notify?.loading
                       }
-                      className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-black px-5 text-sm font-semibold text-white transition hover:bg-[var(--nova-primary-dark)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--nova-primary)] px-5 text-sm font-semibold text-white transition hover:bg-[var(--nova-primary-hover)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
                     >
 
                       <Save size={16} />

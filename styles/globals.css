@@ -11,6 +11,8 @@
    ========================================================= */
 
 :root {
+  color-scheme: light;
+
   /* ---------- Brand ---------- */
   --nova-navy: #17132b;
   --nova-blue: #7c3aed;
@@ -72,11 +74,13 @@
    ========================================================= */
 
 .dark {
+  color-scheme: dark;
+
   --nova-bg: #0d0a16;
   --nova-surface: #171226;
   --nova-surface-soft: #1d1730;
 
-  --nova-navy: #161124;
+  --nova-navy: #2a2145;
   --nova-blue: #8b5cf6;
   --nova-primary: #8b5cf6;
   --nova-primary-hover: #7c3aed;
