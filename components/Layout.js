@@ -1,42 +1,25 @@
 import { useRouter } from 'next/router'
-import { useContext, useState } from 'react'
+import { useContext } from 'react'
 import { DataContext } from '../store/GlobalState'
 import Notify from './Notify'
 import Modal from './common/Modal'
+import SkipLink from './common/SkipLink'
 import StoreHeader from './layout/StoreHeader'
 import StoreFooter from './layout/StoreFooter'
-import AdminHeader from './layout/AdminHeader'
-import AdminSidebar from './layout/AdminSidebar'
-import AdminPageBar from './layout/AdminPageBar'
+import MobileTabBar from './layout/MobileTabBar'
+import DashboardLayout from './layout/dashboard/DashboardLayout'
+import { getDashboardArea } from './layout/dashboard/dashboardNav'
+import SellerStatusScreen from './seller/SellerStatusScreen'
 
-const ADMIN_PREFIXES = [
-  '/admin',
-  '/create',
-  '/users',
-  '/edit_user',
-  '/categories',
-]
-
-const AUTH_PAGES = ['/signin', '/register']
+// Full-screen sign-in / sign-up pages render without any chrome.
+const AUTH_PAGES = ['/signin', '/register', '/seller/signin', '/seller/join']
 
 function Layout({ children }) {
   const router = useRouter()
   const { state } = useContext(DataContext)
+  const user = state?.auth?.user
 
-  const role = state?.auth?.user?.role
-  const isAdmin = role === 'admin'
-
-  const [adminMenuOpen, setAdminMenuOpen] = useState(false)
-
-  const isAuthPage =
-    AUTH_PAGES.includes(router.pathname)
-
-  const isAdminRoute =
-    ADMIN_PREFIXES.some((prefix) =>
-      router.pathname.startsWith(prefix)
-    )
-
-  if (isAuthPage) {
+  if (AUTH_PAGES.includes(router.pathname)) {
     return (
       <div className="min-h-screen min-w-0 w-full bg-[var(--nova-bg)] text-[var(--nova-text)]">
         <Notify />
@@ -46,65 +29,46 @@ function Layout({ children }) {
     )
   }
 
-  // While auth is still loading on an admin URL, show the admin shell
-  // with a spinner instead of the storefront or a blank white page.
-  const adminLoading = isAdminRoute && !role
+  const area = getDashboardArea(router.pathname)
 
-  if ((isAdmin || adminLoading) && isAdminRoute) {
+  if (area) {
+    const sellerBlocked =
+      area === 'seller' && user?.role === 'seller' && user.sellerStatus !== 'approved'
+
+    // Until auth has loaded show the shell with a spinner, never the
+    // store. A wrong role still renders the page so its guard redirects.
     return (
-      <div className="flex min-h-screen min-w-0 w-full flex-col bg-[var(--nova-bg)] text-[var(--nova-text)]">
-
-        <AdminHeader
-          onMenuClick={() =>
-            setAdminMenuOpen(true)
-          }
-        />
-
+      <>
         <Notify />
         <Modal />
-
-        <div className="flex min-h-0 flex-1">
-
-          <AdminSidebar
-            open={adminMenuOpen}
-            onClose={() =>
-              setAdminMenuOpen(false)
-            }
-          />
-
-          <main className="min-w-0 flex-1">
-            {adminLoading ? (
-              <div className="flex min-h-[60vh] items-center justify-center gap-3 text-sm text-[var(--nova-muted)]">
-                <span className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--nova-border)] border-t-[var(--nova-primary)]" />
-                Loading...
-              </div>
-            ) : (
-              <>
-                <AdminPageBar />
-                {children}
-              </>
-            )}
-          </main>
-
-        </div>
-      </div>
+        <DashboardLayout
+          area={area}
+          userName={user?.name}
+          loading={!user}
+          hideNav={sellerBlocked}
+        >
+          {/* Sellers who are not approved yet only see their status. */}
+          {sellerBlocked ? <SellerStatusScreen user={user} /> : children}
+        </DashboardLayout>
+      </>
     )
   }
 
   return (
     <div className="flex min-h-screen min-w-0 w-full flex-col bg-[var(--nova-bg)] text-[var(--nova-text)]">
-
+      <SkipLink />
       <StoreHeader />
 
       <Notify />
       <Modal />
 
-      <div className="min-w-0 w-full flex-1">
+      {/* Bottom padding keeps content clear of the mobile tab bar. */}
+      <main id="main-content" tabIndex={-1} className="min-w-0 w-full flex-1 pb-20 outline-none md:pb-0">
         {children}
-      </div>
+      </main>
 
       <StoreFooter />
-
+      <MobileTabBar />
     </div>
   )
 }

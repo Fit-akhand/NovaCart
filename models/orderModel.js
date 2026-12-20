@@ -67,6 +67,14 @@ const orderSchema = new mongoose.Schema({
         default: false
     },
 
+    // Summary of the items' statuses (see src/lib/orderStatus.js),
+    // stored so admins can filter orders by status.
+    status: {
+        type: String,
+        enum: ['placed', 'packed', 'shipped', 'delivered', 'cancelled'],
+        default: 'placed'
+    },
+
     paid: {
         type: Boolean,
         default: false

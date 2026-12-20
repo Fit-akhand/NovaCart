@@ -18,6 +18,7 @@ export default async function handler(req, res) {
             email,
             password,
             cf_password,
+            storeName,
 
             phone,
             address,
@@ -26,8 +27,7 @@ export default async function handler(req, res) {
             pincode,
 
             accountType,
-            adminCode,
-            sellerCode
+            adminCode
         } = req.body
 
         // --------------------------------
@@ -104,28 +104,15 @@ export default async function handler(req, res) {
         // --------------------------------
 
         if (type === 'seller') {
-
-            if (!sellerCode) {
-                return res.status(400).json({
-                    err: 'Seller verification code is required.'
-                })
-            }
-
-            const serverSellerCode =
-                process.env.SELLER_REGISTRATION_CODE
-
-            if (!serverSellerCode) {
-                return res.status(500).json({
-                    err: 'Seller registration is not configured on the server.'
-                })
-            }
-
+            // No secret code: every new seller waits for a super
+            // admin to approve the account (sellerStatus 'pending').
             if (
-                sellerCode.trim() !==
-                serverSellerCode.trim()
+                typeof storeName !== 'string' ||
+                storeName.trim().length < 2 ||
+                storeName.trim().length > 60
             ) {
                 return res.status(400).json({
-                    err: 'Invalid seller verification code.'
+                    err: 'Please enter a store name (2-60 characters).'
                 })
             }
 
@@ -196,6 +183,13 @@ export default async function handler(req, res) {
 
             root,
 
+            ...(role === 'seller'
+                ? {
+                    sellerStatus: 'pending',
+                    storeName: storeName.trim()
+                }
+                : {}),
+
             phone:
                 typeof phone === 'string'
                     ? phone.trim()
@@ -231,7 +225,7 @@ export default async function handler(req, res) {
         return res.status(201).json({
             msg:
                 role === 'seller'
-                    ? 'Seller account created successfully.'
+                    ? 'Application received. We will review your seller account shortly.'
                     : role === 'admin'
                         ? 'Admin account created successfully.'
                         : 'Account created successfully.'

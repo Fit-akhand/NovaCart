@@ -1,7 +1,4 @@
 @import url("./loading.css");
-@import url("./product.css");
-@import url("./profile.css");
-@import url("./products_manager.css");
 
 @tailwind base;
 @tailwind components;

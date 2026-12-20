@@ -889,7 +889,10 @@ useEffect(() => {
         <DataContext.Provider
             value={{
                 state,
-                dispatch
+                dispatch,
+                // false until the saved session has been checked, so
+                // guards don't treat "still loading" as "signed out".
+                authReady
             }}
         >
             {children}

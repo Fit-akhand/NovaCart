@@ -37,7 +37,7 @@ const getUsers = async (req, res) => {
         }
 
         // SELLER → only customers who purchased seller products
-        if (result.role === 'seller') {
+        if (result.role === 'seller' && result.sellerStatus === 'approved') {
 
             const sellerProducts = await Products.find({
                 seller: result.id

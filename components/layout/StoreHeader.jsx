@@ -127,7 +127,7 @@ const StoreHeader = () => {
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-label="Open navigation menu"
-            className={`${iconButton} shrink-0 lg:hidden`}
+            className={`${iconButton} hidden shrink-0 md:flex lg:hidden`}
           >
             <Menu size={21} />
           </button>
@@ -176,7 +176,7 @@ const StoreHeader = () => {
             <Link
               href="/cart"
               aria-label={`Cart${cartCount ? `, ${cartCount} items` : ''}`}
-              className={iconButton}
+              className={`${iconButton} hidden md:flex`}
             >
               <ShoppingCart size={19} />
               {cartCount > 0 && (

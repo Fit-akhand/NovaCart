@@ -59,6 +59,30 @@ const userSchema = new mongoose.Schema({
     phone: {
         type: String,
         default: ''
+    },
+
+    // ---- Seller account (role: 'seller' only) ----
+    // New sellers start 'pending' until a super admin approves them.
+    // Sellers created before approval existed have no value and are
+    // treated as approved (see utils/sellerStatus.js).
+    sellerStatus: {
+        type: String,
+        enum: ['pending', 'approved', 'rejected', 'suspended']
+    },
+
+    storeName: {
+        type: String,
+        trim: true,
+        maxlength: 60,
+        default: ''
+    },
+
+    // Reason shown to the seller when rejected or suspended.
+    sellerNote: {
+        type: String,
+        trim: true,
+        maxlength: 300,
+        default: ''
     }
 }, {
     timestamps: true

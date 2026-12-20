@@ -77,6 +77,11 @@ const getOrders = async (req, res) => {
         // ====================================================
 
         if (result.role === 'seller') {
+            // Only approved sellers see orders.
+            if (result.sellerStatus !== 'approved') {
+                return res.json({ orders: [] })
+            }
+
 
             const sellerProducts =
                 await Products.find({

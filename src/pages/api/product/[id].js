@@ -6,6 +6,8 @@ import auth, {
     isSuperAdmin
 } from '../../../../middleware/auth'
 
+import { formatProduct } from '../../../../utils/productPricing'
+
 connectDB()
 
 export default async (req, res) => {
@@ -31,6 +33,9 @@ const getProduct = async (req, res) => {
         const { id } = req.query
 
         const product = await Products.findById(id)
+            .populate('category')
+            .populate('subcategory')
+            .populate('seller', 'name')
 
         if (!product) {
             return res.status(404).json({
@@ -38,7 +43,7 @@ const getProduct = async (req, res) => {
             })
         }
 
-        return res.json({ product })
+        return res.json({ product: formatProduct(product) })
 
     } catch (err) {
         return res.status(500).json({

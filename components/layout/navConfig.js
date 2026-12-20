@@ -2,6 +2,7 @@ import {
   LayoutDashboard,
   Package,
   ShoppingBag,
+  Store,
   User,
   Users,
 } from 'lucide-react'
@@ -9,8 +10,7 @@ import {
 // Browse links: the same for everyone, always in the main bar.
 export const MAIN_LINKS = [
   { href: '/', label: 'Home' },
-  { href: '/products', label: 'Products' },
-  { href: '/categories', label: 'Categories', adminOnly: true },
+  { href: '/products', label: 'Shop' },
   { href: '/deals', label: 'Deals' },
 ]
 
@@ -20,25 +20,24 @@ export const getAccountLinks = (role) => {
   if (role === 'admin') {
     return [
       { href: '/admin', label: 'Admin dashboard', icon: LayoutDashboard },
-      { href: '/users', label: 'Users', icon: Users },
-      { href: '/profile', label: 'Profile', icon: User },
+      { href: '/admin/users', label: 'Users & sellers', icon: Users },
+      { href: '/account', label: 'My account', icon: User },
     ]
   }
 
   if (role === 'seller') {
     return [
-      { href: '/seller', label: 'Seller dashboard', icon: LayoutDashboard },
+      { href: '/seller', label: 'Seller dashboard', icon: Store },
+      { href: '/seller/orders', label: 'Orders to fulfil', icon: ShoppingBag },
       { href: '/seller/products', label: 'My products', icon: Package },
-      { href: '/seller/orders', label: 'My orders', icon: ShoppingBag },
-      { href: '/profile', label: 'Profile', icon: User },
+      { href: '/account', label: 'My account', icon: User },
     ]
   }
 
   return [
-    { href: '/profile#orders', label: 'My orders', icon: Package },
-    { href: '/profile', label: 'Profile', icon: User },
+    { href: '/account/orders', label: 'My orders', icon: Package },
+    { href: '/account', label: 'My account', icon: User },
   ]
 }
 
-export const getMainLinks = (role) =>
-  MAIN_LINKS.filter((link) => !link.adminOnly || role === 'admin')
+export const getMainLinks = () => MAIN_LINKS

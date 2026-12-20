@@ -288,7 +288,7 @@ const Cart = () => {
               type: 'NOTIFY',
               payload: { success: 'Payment successful! Order placed.' },
             })
-            router.push(`/order/${verified.order._id}`)
+            router.push(`/account/orders/${verified.order._id}`)
           } catch (error) {
             console.error('Verify error:', error)
             notifyError(
@@ -333,12 +333,13 @@ const Cart = () => {
           <title>Your Cart | NovaCart</title>
         </Head>
         <Container className="min-h-[65vh] py-12 sm:py-16">
+          <h1 className="sr-only">Your cart</h1>
           <EmptyState
             title="Your cart is empty"
-            description="Looks like you have not added anything to your cart yet."
+            description="Find something you love and it will show up here."
             action={
-              <Link href="/products">
-                <Button>Continue shopping</Button>
+              <Link href="/products" className="inline-flex h-11 items-center rounded-xl bg-[var(--nova-primary)] px-5 text-sm font-semibold text-white hover:bg-[var(--nova-primary-hover)]">
+                Continue shopping
               </Link>
             }
           />
@@ -364,7 +365,7 @@ const Cart = () => {
         <title>{onDelivery ? 'Delivery' : 'Your Cart'} | NovaCart</title>
       </Head>
 
-      <main className="min-h-screen bg-[var(--nova-bg)] py-6 sm:py-10">
+      <div className="min-h-screen bg-[var(--nova-bg)] py-6 sm:py-10">
         <Container>
           <CheckoutSteps step={onDelivery ? 2 : 1} />
 
@@ -438,14 +439,14 @@ const Cart = () => {
                   Continue to delivery
                 </Button>
               ) : (
-                <Link href="/signin?returnUrl=%2Fcart">
-                  <Button className="w-full">Sign in to checkout</Button>
+                <Link href="/signin?returnUrl=%2Fcart" className="flex h-11 w-full items-center justify-center rounded-xl bg-[var(--nova-primary)] text-sm font-semibold text-white hover:bg-[var(--nova-primary-hover)]">
+                  Sign in to checkout
                 </Link>
               )}
             </OrderSummary>
           </div>
         </Container>
-      </main>
+      </div>
     </>
   )
 }

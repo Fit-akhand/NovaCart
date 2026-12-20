@@ -1,3 +1,5 @@
+import { getSellerStatus } from './sellerStatus'
+
 export const toSafeUser = (user) => {
   if (!user) return null
 
@@ -13,6 +15,9 @@ export const toSafeUser = (user) => {
     state: user.state || '',
     pincode: user.pincode || '',
     phone: user.phone || '',
+    sellerStatus: getSellerStatus(user),
+    storeName: user.storeName || '',
+    sellerNote: user.sellerNote || '',
     createdAt: user.createdAt || null,
   }
 }

@@ -1,8 +1,13 @@
 import Link from 'next/link'
+import { useId } from 'react'
 
 // Vector logo: a gradient app-style mark (cart + spark) and a wordmark.
 // Crisp at any size, transparent background, follows light/dark theme.
-export const LogoMark = ({ className = '', title }) => (
+// Each mark needs its own gradient id: if two logos share one and the
+// first sits in a hidden panel, browsers draw the others without fill.
+export const LogoMark = ({ className = '', title }) => {
+  const gradient = `nc-grad-${useId().replace(/:/g, '')}`
+  return (
   <svg
     viewBox="0 0 48 48"
     className={className}
@@ -12,13 +17,13 @@ export const LogoMark = ({ className = '', title }) => (
     xmlns="http://www.w3.org/2000/svg"
   >
     <defs>
-      <linearGradient id="nc-grad" x1="6" y1="0" x2="42" y2="48" gradientUnits="userSpaceOnUse">
+      <linearGradient id={gradient} x1="6" y1="0" x2="42" y2="48" gradientUnits="userSpaceOnUse">
         <stop offset="0" stopColor="#a78bfa" />
         <stop offset="0.55" stopColor="#7c3aed" />
         <stop offset="1" stopColor="#5b21b6" />
       </linearGradient>
     </defs>
-    <rect width="48" height="48" rx="13" fill="url(#nc-grad)" />
+    <rect width="48" height="48" rx="13" fill={`url(#${gradient})`} />
     {/* cart */}
     <path
       d="M9.5 14h4.2l3.4 15.2a2 2 0 0 0 2 1.6h12.2a2 2 0 0 0 1.9-1.4l3.1-10.6H15.6"
@@ -36,7 +41,8 @@ export const LogoMark = ({ className = '', title }) => (
       fill="#fff"
     />
   </svg>
-)
+  )
+}
 
 const BrandLogo = ({
   compact = false,

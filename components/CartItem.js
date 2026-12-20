@@ -1,341 +1,65 @@
 import Link from 'next/link'
+import { Minus, Plus, Trash2 } from 'lucide-react'
+
 import { decrease, increase } from '../store/Actions'
-import ProductPrice from './product/ProductPrice'
-import {
-  getProductDiscount,
-  getDiscountedPrice
-} from '../utils/getProductDiscount'
+import { formatPrice } from '@/lib/formatPrice'
+import { FALLBACK_IMAGE } from './product/ProductCard'
 
-const FALLBACK_IMAGE =
-  'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="%23e2e8f0"/></svg>'
-
+// One line in the cart: image, title, unit price, quantity stepper,
+// line total and remove (which asks for confirmation via Modal).
 const CartItem = ({ item, dispatch, cart }) => {
-  const image = item?.images?.[0]?.url || FALLBACK_IMAGE
+  const unit = Number(item.discountedPrice ?? item.price) || 0
+  const original = Number(item.originalPrice ?? item.price) || unit
+  const quantity = Number(item.quantity) || 1
+  const stock = Number(item.inStock) || 0
+  const atMax = stock > 0 && quantity >= stock
+
+  const remove = () =>
+    dispatch({ type: 'ADD_MODAL', payload: [{ data: cart, id: item._id, title: `Remove ${item.title}?`, type: 'ADD_CART' }] })
 
   return (
-    <div
-      className="
-        flex flex-col gap-4
-        border-b border-[var(--nova-border)]
-        px-4 py-5
-
-        transition-colors duration-200
-
-        hover:bg-[var(--nova-surface-soft)]
-
-        sm:flex-row
-        sm:items-center
-        sm:px-6
-      "
-    >
-      {/* =========================================
-          PRODUCT IMAGE
-      ========================================= */}
-
-      <Link
-        href={`/product/${item._id}`}
-        className="
-          h-24 w-24
-          shrink-0
-          overflow-hidden
-
-          rounded-xl
-
-          border
-          border-[var(--nova-border)]
-
-          bg-[var(--nova-surface-soft)]
-
-          shadow-[var(--shadow-sm)]
-
-          transition-all
-          duration-200
-
-          hover:border-[var(--nova-violet-light)]
-          hover:shadow-[0_8px_20px_rgba(124,58,237,0.12)]
-        "
-      >
+    <div className="flex gap-3 px-4 py-4 sm:gap-4 sm:px-6">
+      <Link href={`/products/${item._id}`} tabIndex={-1} aria-hidden="true" className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-soft)] sm:h-24 sm:w-24">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={image}
-          alt={item.title}
-          onError={(event) => {
-            event.currentTarget.src =
-              FALLBACK_IMAGE
-          }}
-          className="
-            h-full
-            w-full
-            object-cover
-
-            transition-transform
-            duration-300
-
-            hover:scale-[1.04]
-          "
+          src={item.images?.[0]?.url || FALLBACK_IMAGE}
+          alt=""
+          onError={(e) => { e.currentTarget.src = FALLBACK_IMAGE }}
+          className="h-full w-full object-cover"
         />
       </Link>
 
-      {/* =========================================
-          PRODUCT INFORMATION
-      ========================================= */}
-
-      <div className="min-w-0 flex-1">
-
-        <Link
-          href={`/product/${item._id}`}
-          className="
-            block
-
-            truncate
-
-            font-semibold
-            capitalize
-
-            text-[var(--nova-text)]
-
-            transition-colors
-            duration-200
-
-            hover:text-[var(--nova-primary)]
-          "
-        >
-          {item.title}
-        </Link>
-
-        <div
-          className="
-            mt-2
-            flex
-            flex-wrap
-            items-center
-            gap-x-3
-            gap-y-1
-
-            text-sm
-            text-[var(--nova-muted)]
-          "
-        >
-          <div className="flex items-center gap-2">
-          <ProductPrice
-            price={
-              item.discountedPrice !== undefined
-                ? item.discountedPrice
-                : item.price
-            }
-            className="
-              font-semibold
-              text-[var(--nova-text)]
-            "
-          />
-
-          {Number(item.discountPercent) > 0 && (
-            <span
-              className="
-                rounded-full
-                bg-[var(--nova-lavender-soft)]
-                px-2
-                py-0.5
-                text-[10px]
-                font-bold
-                text-[var(--nova-primary)]
-              "
-            >
-              {item.discountPercent}% OFF
-            </span>
-          )}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start justify-between gap-3">
+          <Link href={`/products/${item._id}`} className="line-clamp-2 text-sm font-semibold text-[var(--nova-text)] hover:text-[var(--nova-primary)] sm:text-base">
+            {item.title}
+          </Link>
+          <button type="button" onClick={remove} aria-label={`Remove ${item.title} from cart`} className="-mr-2 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--nova-muted)] hover:bg-[var(--nova-surface-soft)] hover:text-[var(--nova-danger)]">
+            <Trash2 size={16} />
+          </button>
         </div>
 
-          <span
-            className={
-              item.inStock > 0
-                ? 'text-[var(--nova-success)]'
-                : 'text-[var(--nova-danger)]'
-            }
-          >
-            {item.inStock > 0
-              ? `In stock: ${item.inStock}`
-              : 'Out of stock'}
-          </span>
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm">
+          <span className="font-semibold text-[var(--nova-text)]">{formatPrice(unit)}</span>
+          {original > unit && <s className="text-xs text-[var(--nova-muted)]">{formatPrice(original)}</s>}
+          {Number(item.discountPercent) > 0 && <span className="text-xs font-semibold text-[var(--nova-success)]">{item.discountPercent}% off</span>}
+        </p>
+        {stock <= 0 ? (
+          <p className="mt-0.5 text-xs font-semibold text-[var(--nova-danger)]">Out of stock: remove to check out</p>
+        ) : stock <= 5 ? (
+          <p className="mt-0.5 text-xs font-semibold text-[var(--nova-warning)]">Only {stock} left</p>
+        ) : null}
+
+        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+          <div className="inline-flex items-center rounded-xl border border-[var(--nova-border)]" role="group" aria-label={`Quantity of ${item.title}`}>
+            <button type="button" onClick={() => dispatch(decrease(item, cart))} disabled={quantity <= 1} aria-label="Decrease quantity"
+              className="flex h-9 w-9 items-center justify-center text-[var(--nova-text)] disabled:opacity-40"><Minus size={15} /></button>
+            <span className="w-8 text-center text-sm font-semibold text-[var(--nova-text)]" aria-live="polite">{quantity}</span>
+            <button type="button" onClick={() => dispatch(increase(item, cart))} disabled={atMax} aria-label="Increase quantity"
+              className="flex h-9 w-9 items-center justify-center text-[var(--nova-text)] disabled:opacity-40"><Plus size={15} /></button>
+          </div>
+          <span className="text-sm font-bold text-[var(--nova-text)] sm:text-base">{formatPrice(unit * quantity)}</span>
         </div>
-      </div>
-
-      {/* =========================================
-          QUANTITY CONTROL
-      ========================================= */}
-
-      <div
-        className="
-          flex
-          h-10
-          items-center
-          overflow-hidden
-
-          rounded-xl
-
-          border
-          border-[var(--nova-border)]
-
-          bg-[var(--nova-surface)]
-
-          shadow-[var(--shadow-sm)]
-        "
-      >
-        <button
-  type="button"
-  className="
-    flex
-    h-10
-    w-10
-    items-center
-    justify-center
-
-    text-lg
-    font-medium
-    text-[var(--nova-text)]
-
-    transition-colors
-    duration-150
-
-    hover:bg-[var(--nova-lavender-soft)]
-    hover:text-[var(--nova-primary)]
-  "
-  onClick={() => {
-    console.log(
-      'DECREASE CLICK',
-      item._id,
-      item.quantity,
-      cart
-    )
-
-    dispatch(decrease(item, cart))
-  }}
-  aria-label="Decrease quantity"
->
-  -
-</button>
-
-        <span
-          className="
-            flex
-            h-full
-            w-10
-            items-center
-            justify-center
-
-            border-x
-            border-[var(--nova-border)]
-
-            text-sm
-            font-semibold
-            text-[var(--nova-text)]
-          "
-        >
-          {item.quantity}
-        </span>
-
-        <button
-          type="button"
-          className="
-            flex
-            h-10
-            w-10
-            items-center
-            justify-center
-
-            text-lg
-            font-medium
-            text-[var(--nova-text)]
-
-            transition-colors
-            duration-150
-
-            hover:bg-[var(--nova-lavender-soft)]
-            hover:text-[var(--nova-primary)]
-
-            disabled:cursor-not-allowed
-            disabled:opacity-35
-          "
-          onClick={() =>
-            dispatch(increase(item, cart))
-          }
-          disabled={
-            item.inStock > 0 &&
-            item.quantity >= item.inStock
-          }
-          aria-label="Increase quantity"
-        >
-          +
-        </button>
-      </div>
-
-      {/* =========================================
-          TOTAL + REMOVE
-      ========================================= */}
-
-      <div
-        className="
-          flex
-          items-center
-          justify-between
-          gap-4
-
-          sm:block
-          sm:min-w-[110px]
-          sm:text-right
-        "
-      >
-        <ProductPrice
-        price={
-          item.quantity *
-          (
-            item.discountedPrice !== undefined
-              ? item.discountedPrice
-              : item.price
-          )
-        }
-        className="
-          text-base
-          font-bold
-          text-[var(--nova-text)]
-        "
-      />
-
-        <button
-          type="button"
-          className="
-            mt-0
-            block
-
-            text-sm
-            font-medium
-
-            text-[var(--nova-danger)]
-
-            transition-colors
-            duration-150
-
-            hover:text-[var(--nova-danger)]
-            hover:underline
-
-            sm:mt-2
-            sm:ml-auto
-          "
-          onClick={() =>
-            dispatch({
-              type: 'ADD_MODAL',
-              payload: [
-                {
-                  data: cart,
-                  id: item._id,
-                  title: item.title,
-                  type: 'ADD_CART',
-                },
-              ],
-            })
-          }
-        >
-          Remove
-        </button>
       </div>
     </div>
   )

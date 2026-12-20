@@ -1,3 +1,4 @@
+import { getSellerStatus } from '../utils/sellerStatus'
 import jwt from 'jsonwebtoken'
 import Users from '../models/userModel'
 
@@ -105,7 +106,9 @@ const auth = async (req, res) => {
                 user.role,
 
             root:
-                user.root
+                user.root,
+            sellerStatus:
+                getSellerStatus(user)
         }
 
     } catch (err) {
@@ -128,13 +131,14 @@ const auth = async (req, res) => {
 // SELLER
 // =============================================================
 
+// Only APPROVED sellers may sell. Pending, rejected and suspended
+// sellers can sign in but every seller API refuses them.
 export const isSeller = (
     user
 ) => {
-
     return (
-        user?.role ===
-        'seller'
+        user?.role === 'seller' &&
+        user?.sellerStatus === 'approved'
     )
 }
 

@@ -1,6 +1,6 @@
 import connectDB from '../../../../utils/connectDB'
 import Products from '../../../../models/productModel'
-import auth from '../../../../middleware/auth'
+import auth, { isSeller } from '../../../../middleware/auth'
 
 connectDB()
 
@@ -18,138 +18,53 @@ export default async function handler(req, res) {
             result.role === 'admin' &&
             result.root === true
         ) {
-            // ------------------------------------------
-            // GET ADMIN PRODUCTS
-            // ------------------------------------------
-
+            // GET: every product on the platform, newest first, with
+            // the seller who owns it (null = NovaCart's own).
             if (req.method === 'GET') {
-                const products = await Products.find({
-                    ownerType: 'admin'
-                })
-                    .populate('category')
-                    .populate('subcategory')
+                const products = await Products.find()
+                    .populate('category', 'name discount')
+                    .populate('subcategory', 'name discount')
+                    .populate('seller', 'name storeName email')
                     .sort('-createdAt')
-
-                console.log(
-                    'SUPER ADMIN PRODUCTS:',
-                    products.length
-                )
-
-                return res.status(200).json({
-                    status: 'success',
-                    result: products.length,
-                    products
-                })
+                    .lean()
+                return res.status(200).json({ result: products.length, products })
             }
 
-            // ------------------------------------------
-            // UPDATE ADMIN PRODUCT STOCK
-            // ------------------------------------------
-
+            // PATCH { id, stock }: set stock on NovaCart's own products.
+            // Sellers manage their own stock.
             if (req.method === 'PATCH') {
-                const { id, change } = req.body
-
-                if (!id) {
-                    return res.status(400).json({
-                        err: 'Product ID is required.'
-                    })
+                const { id } = req.body || {}
+                const stock = Number(req.body?.stock)
+                if (!Number.isInteger(stock) || stock < 0 || stock > 100000) {
+                    return res.status(400).json({ err: 'Stock must be a whole number from 0 to 100000.' })
                 }
-
-                const stockChange = Number(change)
-
-                if (
-                    !Number.isInteger(stockChange) ||
-                    ![-1, 1].includes(stockChange)
-                ) {
-                    return res.status(400).json({
-                        err: 'Stock change must be either +1 or -1.'
-                    })
-                }
-
-                const product = await Products.findOne({
-                    _id: id,
-                    ownerType: 'admin'
-                })
-
+                const product = await Products.findOneAndUpdate(
+                    { _id: id, ownerType: 'admin' },
+                    { inStock: stock },
+                    { new: true }
+                )
                 if (!product) {
-                    return res.status(404).json({
-                        err:
-                            'Product not found or this product does not belong to the Super Admin.'
-                    })
+                    return res.status(404).json({ err: 'Only NovaCart products can be restocked here.' })
                 }
-
-                const currentStock =
-                    Number(product.inStock) || 0
-
-                const newStock =
-                    currentStock + stockChange
-
-                // Never allow negative stock
-                if (newStock < 0) {
-                    return res.status(400).json({
-                        err:
-                            'Stock cannot be less than 0.'
-                    })
-                }
-
-                product.inStock = newStock
-
-                await product.save()
-
-                return res.status(200).json({
-                    status: 'success',
-                    msg:
-                        stockChange === 1
-                            ? 'Stock increased successfully.'
-                            : 'Stock decreased successfully.',
-                    product
-                })
+                return res.json({ msg: 'Stock updated.', product })
             }
 
-            // ------------------------------------------
-            // DELETE ADMIN PRODUCT
-            // ------------------------------------------
-
+            // DELETE ?id=: remove any listing (e.g. one that breaks
+            // the marketplace rules).
             if (req.method === 'DELETE') {
-                const { id } = req.query
-
-                if (!id) {
-                    return res.status(400).json({
-                        err: 'Product ID is required.'
-                    })
-                }
-
-                const product =
-                    await Products.findOne({
-                        _id: id,
-                        ownerType: 'admin'
-                    })
-
-                if (!product) {
-                    return res.status(404).json({
-                        err:
-                            'Product not found or this product does not belong to the Super Admin.'
-                    })
-                }
-
-                await Products.findByIdAndDelete(id)
-
-                return res.status(200).json({
-                    msg:
-                        'Product deleted successfully.'
-                })
+                const product = await Products.findByIdAndDelete(req.query.id)
+                if (!product) return res.status(404).json({ err: 'Product not found.' })
+                return res.json({ msg: 'Product removed.' })
             }
 
-            return res.status(405).json({
-                err: 'Method not allowed.'
-            })
+            return res.status(405).json({ err: 'Method not allowed.' })
         }
 
         // ==========================================
         // SELLER
         // ==========================================
 
-        if (result.role === 'seller') {
+        if (isSeller(result)) {
             // ------------------------------------------
             // GET SELLER PRODUCTS
             // ------------------------------------------
@@ -164,10 +79,6 @@ export default async function handler(req, res) {
                         .populate('subcategory')
                         .sort('-createdAt')
 
-                console.log(
-                    'SELLER PRODUCTS:',
-                    products.length
-                )
 
                 return res.status(200).json({
                     status: 'success',
@@ -179,6 +90,23 @@ export default async function handler(req, res) {
             // ------------------------------------------
             // UPDATE SELLER PRODUCT STOCK
             // ------------------------------------------
+
+            // Set an exact stock level: { id, stock }
+            if (req.method === 'PATCH' && req.body?.stock !== undefined) {
+                const stock = Number(req.body.stock)
+                if (!Number.isInteger(stock) || stock < 0 || stock > 100000) {
+                    return res.status(400).json({ err: 'Stock must be a whole number from 0 to 100000.' })
+                }
+                const product = await Products.findOneAndUpdate(
+                    { _id: req.body.id, seller: result.id, ownerType: 'seller' },
+                    { inStock: stock },
+                    { new: true }
+                )
+                if (!product) {
+                    return res.status(404).json({ err: 'Product not found or you do not own this product.' })
+                }
+                return res.json({ msg: 'Stock updated.', product })
+            }
 
             if (req.method === 'PATCH') {
                 const { id, change } = req.body

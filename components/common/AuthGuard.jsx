@@ -7,7 +7,7 @@ const AuthGuard = ({
     roles = []
 }) => {
     const router = useRouter()
-    const { state } = useContext(DataContext)
+    const { state, authReady } = useContext(DataContext)
 
     const auth = state?.auth
     const user = auth?.user
@@ -16,15 +16,17 @@ const AuthGuard = ({
         // Wait until router is ready
         if (!router.isReady) return
 
-        // Auth is not loaded yet
-        if (auth === undefined || auth === null) return
+        // Saved session not checked yet
+        if (!authReady) return
 
         // User is not logged in
         if (!user) {
             router.replace({
-                pathname: '/signin',
+                pathname: router.pathname.startsWith('/seller')
+                    ? '/seller/signin'
+                    : '/signin',
                 query: {
-                    redirect: router.asPath
+                    returnUrl: router.asPath
                 }
             })
 
@@ -41,6 +43,7 @@ const AuthGuard = ({
     }, [
         router.isReady,
         router,
+        authReady,
         user,
         auth,
         roles

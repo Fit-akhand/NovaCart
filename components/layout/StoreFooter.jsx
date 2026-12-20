@@ -35,16 +35,19 @@ const StoreFooter = () => {
           <Link href="/deals" className={item}>
             Deals
           </Link>
+          <Link href="/seller/join" className={item}>
+            Sell on NovaCart
+          </Link>
         </nav>
 
         <nav aria-label="Account">
           <p className={heading}>Account</p>
           {isLoggedIn ? (
             <>
-              <Link href="/profile" className={item}>
-                Profile
+              <Link href="/account" className={item}>
+                My account
               </Link>
-              <Link href="/profile#orders" className={item}>
+              <Link href="/account/orders" className={item}>
                 Order status
               </Link>
             </>

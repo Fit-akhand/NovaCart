@@ -1,371 +1,93 @@
-import Head from 'next/head'
 import Link from 'next/link'
-import { useState, useContext, useEffect } from 'react'
 import { useRouter } from 'next/router'
-import {
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  Lock,
-  Mail,
-  ShieldCheck,
-  Store,
-} from 'lucide-react'
+import { useContext, useEffect, useState } from 'react'
+import { BarChart3, PackageCheck, Store, Truck } from 'lucide-react'
 
 import { DataContext } from '../../../store/GlobalState'
 import { postData } from '@/lib/api-client'
-import BrandLogo from '../../../components/common/BrandLogo'
+import { safeRedirect } from '@/lib/safeRedirect'
+import AuthLayout from '../../../components/auth/AuthLayout'
+import PasswordInput from '../../../components/auth/PasswordInput'
+import Input from '../../../components/common/Input'
 import Button from '../../../components/common/Button'
-import ThemeToggle from '../../../components/common/ThemeToggle'
 
-const fieldClass =
-  'h-12 w-full rounded-lg border border-[var(--nova-border)] bg-[var(--nova-surface)] px-4 !pl-12 text-sm text-[var(--nova-text)] outline-none placeholder:text-[var(--nova-muted)] focus:border-[var(--nova-blue)]'
+const SELLER_POINTS = [
+  { icon: PackageCheck, title: 'List in minutes', text: 'Add products and set stock right from your dashboard.' },
+  { icon: Truck, title: 'Ship your way', text: 'Mark orders packed and shipped; customers see every step.' },
+  { icon: BarChart3, title: 'Know your numbers', text: 'Sales, orders to ship and low stock at a glance.' },
+]
 
 const SellerSignin = () => {
-  const [userData, setUserData] = useState({
-    email: '',
-    password: '',
-  })
-
-  const [showPassword, setShowPassword] = useState(false)
-
-  const { email, password } = userData
-
-  const { state, dispatch } = useContext(DataContext)
-
-  const { auth, notify } = state
-
   const router = useRouter()
-
-  const handleChangeInput = (e) => {
-    const { name, value } = e.target
-
-    setUserData((prev) => ({
-      ...prev,
-      [name]: value,
-    }))
-
-    dispatch({
-      type: 'NOTIFY',
-      payload: {},
-    })
-  }
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-
-    if (!email || !password) {
-      return dispatch({
-        type: 'NOTIFY',
-        payload: {
-          error: 'Please enter your email and password.',
-        },
-      })
-    }
-
-    dispatch({
-      type: 'NOTIFY',
-      payload: {
-        loading: true,
-      },
-    })
-
-    const res = await postData('auth/login', userData)
-
-    if (res.err) {
-      return dispatch({
-        type: 'NOTIFY',
-        payload: {
-          error: res.err,
-        },
-      })
-    }
-
-    /*
-     * IMPORTANT:
-     * Seller login only accepts role=seller.
-     *
-     * Customer/admin accounts cannot enter seller dashboard
-     * through this page.
-     */
-
-    if (!res.user || res.user.role !== 'seller') {
-      return dispatch({
-        type: 'NOTIFY',
-        payload: {
-          error:
-            'This account is not registered as a seller.',
-        },
-      })
-    }
-
-    dispatch({
-      type: 'NOTIFY',
-      payload: {
-        success: 'Seller login successful.',
-      },
-    })
-
-    dispatch({
-      type: 'AUTH',
-      payload: {
-        token: res.access_token,
-        user: res.user,
-      },
-    })
-
-    localStorage.setItem('firstLogin', true)
-
-    router.push('/')
-  }
+  const { state, dispatch, authReady } = useContext(DataContext)
+  const user = state.auth?.user
+  const [form, setForm] = useState({ email: '', password: '' })
+  const [errors, setErrors] = useState({})
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (auth?.user?.role === 'seller') {
-      router.push('/')
+    if (authReady && user?.role === 'seller') router.replace(safeRedirect(router.query.returnUrl, '/seller'))
+  }, [authReady, user, router])
+
+  const set = (key) => (e) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }))
+    setErrors((x) => ({ ...x, [key]: '' }))
+  }
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const next = {}
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) next.email = 'Enter your seller email.'
+    if (!form.password) next.password = 'Enter your password.'
+    setErrors(next)
+    if (Object.keys(next).length) return
+
+    setBusy(true)
+    const res = await postData('auth/login', { email: form.email.trim().toLowerCase(), password: form.password })
+    if (res?.err || !res?.access_token) {
+      setBusy(false)
+      return dispatch({ type: 'NOTIFY', payload: { error: res?.err || 'Could not sign you in.' } })
     }
-  }, [auth, router])
+    if (res.user?.role !== 'seller') {
+      // The login set a session cookie; drop it so this page does not
+      // leave a customer or admin half signed in.
+      await postData('auth/logout', null, res.access_token)
+      setBusy(false)
+      return dispatch({ type: 'NOTIFY', payload: { error: 'This is not a seller account. Use the customer sign in instead.' } })
+    }
+    dispatch({ type: 'AUTH', payload: { token: res.access_token, user: res.user } })
+    localStorage.setItem('firstLogin', 'true')
+    dispatch({ type: 'NOTIFY', payload: { success: 'Signed in to Seller Center.' } })
+    await router.replace(safeRedirect(router.query.returnUrl, '/seller'))
+  }
 
   return (
-    <>
-      <Head>
-        <title>Seller Login | NovaCart</title>
-
-        <meta
-          name="description"
-          content="Login to the NovaCart seller dashboard."
-        />
-      </Head>
-
-      <main className="min-h-screen bg-[var(--nova-bg)]">
-
-        <div className="mx-auto flex min-h-screen max-w-[1500px]">
-
-          {/* LEFT PANEL */}
-
-          <section className="relative hidden overflow-hidden bg-[var(--nova-navy)] lg:flex lg:w-[48%]">
-
-            <div className="relative z-10 flex w-full flex-col justify-between p-12 text-white xl:p-16">
-
-              <BrandLogo variant="light" />
-
-              <div className="max-w-lg">
-
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-white/10">
-
-                  <Store size={24} />
-
-                </div>
-
-                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
-                  NovaCart Seller
-                </p>
-
-                <h1 className="text-5xl font-semibold leading-tight tracking-tight xl:text-6xl">
-                  Sell smarter.
-                  <br />
-                  Grow faster.
-                </h1>
-
-                <p className="mt-6 max-w-md text-sm leading-6 text-white/70">
-                  Manage your products, inventory, orders,
-                  and customers from your seller dashboard.
-                </p>
-
-              </div>
-
-              <p className="text-xs text-white/40">
-                © {new Date().getFullYear()} NovaCart
-              </p>
-
-            </div>
-
-          </section>
-
-          {/* FORM */}
-
-          <section className="flex w-full items-center justify-center px-5 py-10 sm:px-8 lg:w-[52%]">
-
-            <div className="w-full max-w-md">
-
-              {/* TOP */}
-
-              <div className="mb-8 flex items-center justify-between">
-
-                <Link
-                  href="/signin"
-                  className="flex items-center gap-2 text-sm text-[var(--nova-muted)] transition hover:text-[var(--nova-text)]"
-                >
-                  <ArrowLeft size={16} />
-                  Customer login
-                </Link>
-
-                <ThemeToggle />
-
-              </div>
-
-              {/* HEADING */}
-
-              <div className="mb-8">
-
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--nova-navy)] text-white">
-
-                  <Store size={20} />
-
-                </div>
-
-                <h2 className="text-3xl font-semibold tracking-tight">
-                  Seller login
-                </h2>
-
-                <p className="mt-2 text-sm text-[var(--nova-muted)]">
-                  Login to manage your NovaCart store.
-                </p>
-
-              </div>
-
-              {/* FORM */}
-
-              <form
-                onSubmit={handleSubmit}
-                className="space-y-5"
-              >
-
-                {/* EMAIL */}
-
-                <div>
-
-                  <label
-                    htmlFor="email"
-                    className="mb-2 block text-sm font-medium"
-                  >
-                    Seller email
-                  </label>
-
-                  <div className="relative">
-
-                    <Mail
-                      size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-[var(--nova-muted)]"
-                    />
-
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={email}
-                      onChange={handleChangeInput}
-                      placeholder="seller@example.com"
-                      autoComplete="email"
-                      className={fieldClass}
-                    />
-
-                  </div>
-
-                </div>
-
-                {/* PASSWORD */}
-
-                <div>
-
-                  <label
-                    htmlFor="password"
-                    className="mb-2 block text-sm font-medium"
-                  >
-                    Password
-                  </label>
-
-                  <div className="relative">
-
-                    <Lock
-                      size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-[var(--nova-muted)]"
-                    />
-
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      id="password"
-                      name="password"
-                      value={password}
-                      onChange={handleChangeInput}
-                      placeholder="Enter your password"
-                      autoComplete="current-password"
-                      className={`${fieldClass} pr-12`}
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowPassword(!showPassword)
-                      }
-                      className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--nova-muted)]"
-                      aria-label={
-                        showPassword
-                          ? 'Hide password'
-                          : 'Show password'
-                      }
-                    >
-                      {showPassword ? (
-                        <EyeOff size={17} />
-                      ) : (
-                        <Eye size={17} />
-                      )}
-                    </button>
-
-                  </div>
-
-                </div>
-
-                {/* SECURITY */}
-
-                <div className="flex items-center gap-2 rounded-lg border border-[var(--nova-border)] bg-[var(--nova-surface-soft)] px-3 py-3 text-xs text-[var(--nova-muted)]">
-
-                  <ShieldCheck
-                    size={15}
-                    className="shrink-0"
-                  />
-
-                  Seller access is restricted to verified seller accounts.
-
-                </div>
-
-                {/* LOGIN */}
-
-                <Button
-                  type="submit"
-                  loading={notify?.loading}
-                  className="w-full"
-                >
-                  <Store size={17} />
-                  Login as Seller
-                </Button>
-
-              </form>
-
-              {/* BOTTOM */}
-
-              <p className="mt-7 text-center text-sm text-[var(--nova-muted)]">
-
-                Not a seller?{' '}
-
-                <Link
-                  href="/signin"
-                  className="font-semibold text-[var(--nova-text)] underline"
-                >
-                  Customer login
-                </Link>
-
-              </p>
-
-            </div>
-
-          </section>
-
-        </div>
-
-      </main>
-    </>
+    <AuthLayout
+      title="Seller sign in"
+      description="Manage your store, products and orders."
+      icon={Store}
+      eyebrow="NovaCart Seller Center"
+      headline="Reach more customers. Ship with confidence."
+      points={SELLER_POINTS}
+      footer={
+        <>
+          <p>New to selling? <Link href="/seller/join" className="font-semibold text-[var(--nova-primary)] hover:underline">Apply to sell</Link></p>
+          <p>Shopping instead? <Link href="/signin" className="font-semibold text-[var(--nova-text)] hover:underline">Customer sign in</Link></p>
+        </>
+      }
+    >
+      {router.query.applied && (
+        <p role="status" className="mb-5 rounded-xl border border-[color-mix(in_srgb,var(--nova-success)_25%,transparent)] bg-[color-mix(in_srgb,var(--nova-success)_10%,transparent)] px-4 py-3 text-sm text-[var(--nova-text)]">
+          Application received. Sign in to check its status; selling unlocks once you&apos;re approved.
+        </p>
+      )}
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <Input id="email" type="email" label="Seller email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" autoFocus />
+        <PasswordInput id="password" value={form.password} onChange={set('password')} error={errors.password} autoComplete="current-password" />
+        <Button type="submit" loading={busy} className="w-full">Sign in</Button>
+      </form>
+    </AuthLayout>
   )
 }
 
 export default SellerSignin
-
