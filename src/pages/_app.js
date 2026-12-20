@@ -1,3 +1,4 @@
+import Head from 'next/head'
 import '../../styles/globals.css'
 import Layout from '../../components/Layout'
 import { DataProvider } from '../../store/GlobalState'
@@ -10,6 +11,12 @@ function MyApp({ Component, pageProps }) {
       defaultTheme="system"
       enableSystem
     >
+      <Head>
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+      </Head>
       <DataProvider>
         <Layout>
           <Component {...pageProps} />

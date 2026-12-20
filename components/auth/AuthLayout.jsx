@@ -51,7 +51,7 @@ const AuthLayout = ({
           </div>
         </section>
 
-        <section className="flex w-full justify-center px-5 py-8 sm:px-8 lg:w-[56%] lg:items-center">
+        <section className="flex w-full justify-center px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-[calc(2rem+env(safe-area-inset-top))] sm:px-8 lg:w-[56%] lg:items-center lg:py-8">
           <div className="w-full max-w-md">
             <div className="mb-8 flex items-center justify-between">
               <Link href={back.href} className="flex items-center gap-2 text-sm text-[var(--nova-muted)] hover:text-[var(--nova-text)]">

@@ -82,7 +82,7 @@ const MobileTabBar = () => {
           <form
             onSubmit={submitSearch}
             role="search"
-            className="absolute inset-x-0 top-0 flex items-center gap-2 border-b border-[var(--nova-border)] bg-[var(--nova-surface)] p-3 shadow-[var(--shadow-md)]"
+            className="absolute inset-x-0 top-0 flex items-center gap-2 border-b border-[var(--nova-border)] bg-[var(--nova-surface)] p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] shadow-[var(--shadow-md)]"
           >
             <div className="relative flex-1">
               <Search

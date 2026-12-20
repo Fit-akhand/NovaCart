@@ -119,10 +119,10 @@ const StoreHeader = () => {
   return (
     <>
       <header
-        className="sticky top-0 z-[1000] w-full border-b border-[var(--nova-border)] bg-[color-mix(in_srgb,var(--nova-surface)_88%,transparent)] text-[var(--nova-text)] backdrop-blur-xl"
-        style={{ height: 'var(--navbar-height)' }}
+        className="sticky top-0 z-[1000] w-full border-b border-[var(--nova-border)] bg-[color-mix(in_srgb,var(--nova-surface)_88%,transparent)] pt-[env(safe-area-inset-top)] text-[var(--nova-text)] backdrop-blur-xl"
+        style={{ height: 'calc(var(--navbar-height) + env(safe-area-inset-top))' }}
       >
-        <div className="mx-auto flex h-full w-full max-w-[1440px] items-center gap-2 px-3 sm:px-5 lg:gap-4 lg:px-8">
+        <div className="mx-auto flex h-full w-full max-w-[1440px] items-center gap-2 px-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:px-5 lg:gap-4 lg:px-8">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}

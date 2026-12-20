@@ -57,7 +57,7 @@ const MobileNav = ({
         aria-label="Navigation menu"
         className="absolute left-0 top-0 flex h-full w-[86%] max-w-sm flex-col bg-[var(--nova-surface)] shadow-[var(--shadow-lg)]"
       >
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-[var(--nova-border)] px-4">
+        <div className="flex h-[calc(4rem+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-[var(--nova-border)] px-4 pt-[env(safe-area-inset-top)]">
           <BrandLogo compact />
           <button
             type="button"
@@ -81,7 +81,7 @@ const MobileNav = ({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search products..."
               aria-label="Search products"
-              className="h-11 w-full rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-soft)] pl-10 pr-4 text-sm text-[var(--nova-text)] outline-none focus:border-[var(--nova-primary)] focus:ring-2 focus:ring-[rgba(139,92,246,0.12)]"
+              className="h-11 w-full rounded-xl border border-[var(--nova-border)] bg-[var(--nova-surface-soft)] pl-10 pr-4 text-base text-[var(--nova-text)] outline-none focus:border-[var(--nova-primary)] focus:ring-2 focus:ring-[rgba(139,92,246,0.12)] sm:text-sm"
             />
           </form>
 
@@ -127,7 +127,7 @@ const MobileNav = ({
           )}
         </div>
 
-        <div className="shrink-0 border-t border-[var(--nova-border)] p-4">
+        <div className="shrink-0 border-t border-[var(--nova-border)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           {isLoggedIn ? (
             <button
               type="button"

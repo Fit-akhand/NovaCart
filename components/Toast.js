@@ -5,8 +5,8 @@ const Toast = ({ msg, handleShow, type = 'success' }) => {
     <div
       className="fixed z-[1100] rounded-lg border border-[var(--nova-border)] bg-[var(--nova-surface)] text-[var(--nova-text)] shadow-[var(--shadow-md)]"
       style={{
-        top: '5.5rem',
-        right: '1rem',
+        top: 'calc(5.5rem + env(safe-area-inset-top))',
+        right: 'max(1rem, env(safe-area-inset-right))',
         width: 'min(320px, calc(100vw - 2rem))',
       }}
       role="alert"

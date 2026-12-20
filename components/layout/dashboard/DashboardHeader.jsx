@@ -9,7 +9,7 @@ const DashboardHeader = ({ label, userName, onMenuClick }) => {
   const logout = useLogout()
 
   return (
-    <header className="sticky top-0 z-[900] flex h-16 items-center justify-between gap-3 border-b border-[var(--nova-border)] bg-[var(--nova-surface)] px-3 sm:px-4 lg:px-6">
+    <header className="sticky top-0 z-[900] flex h-[calc(4rem+env(safe-area-inset-top))] items-center justify-between gap-3 border-b border-[var(--nova-border)] bg-[var(--nova-surface)] px-3 pt-[env(safe-area-inset-top)] sm:px-4 lg:px-6">
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         {onMenuClick && (
         <button

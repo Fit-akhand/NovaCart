@@ -19,7 +19,7 @@ const DashboardSidebar = ({ config, open, onClose }) => {
   const content = (
     <nav
       aria-label={`${config.label} navigation`}
-      className="flex h-full flex-col overflow-y-auto bg-[var(--nova-surface)] p-4 text-[var(--nova-text)]"
+      className="flex h-full flex-col overflow-y-auto bg-[var(--nova-surface)] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] text-[var(--nova-text)] lg:py-4"
     >
       <div className="mb-4 flex items-center justify-between lg:hidden">
         <p className="text-sm font-semibold">{config.label} menu</p>

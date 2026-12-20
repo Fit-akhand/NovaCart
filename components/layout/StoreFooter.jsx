@@ -67,7 +67,7 @@ const StoreFooter = () => {
         </nav>
       </Container>
 
-      <div className="border-t border-[var(--nova-border)] bg-[var(--nova-surface-soft)]">
+      <div className="border-t border-[var(--nova-border)] bg-[var(--nova-surface-soft)] pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <Container className="py-5 text-xs text-[var(--nova-muted)]">
           © {new Date().getFullYear()} NovaCart. All rights reserved.
         </Container>

@@ -1,6 +1,6 @@
 // Shared label + error/hint wrapper and control styling for all form fields.
 export const controlClass = (error) => `
-  w-full rounded-xl border bg-[var(--nova-surface)] px-4 text-sm
+  w-full rounded-xl border bg-[var(--nova-surface)] px-4 text-base sm:text-sm
   text-[var(--nova-text)] outline-none transition-all duration-200 ease-out
   placeholder:text-[var(--nova-muted)]
   disabled:cursor-not-allowed disabled:opacity-70 disabled:bg-[var(--nova-surface-soft)]

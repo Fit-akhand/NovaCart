@@ -62,8 +62,7 @@ function Layout({ children }) {
       <Notify />
       <Modal />
 
-      {/* Bottom padding keeps content clear of the mobile tab bar. */}
-      <main id="main-content" tabIndex={-1} className="min-w-0 w-full flex-1 pb-20 outline-none md:pb-0">
+      <main id="main-content" tabIndex={-1} className="min-w-0 w-full flex-1 outline-none">
         {children}
       </main>
 
